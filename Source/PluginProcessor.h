@@ -1,7 +1,9 @@
 /*
   ==============================================================================
 
-    This file contains the basic framework code for a JUCE plugin processor.
+    Gain LFO (Tremolo) Plugin - Processor Header
+
+    A simple tremolo effect plugin that modulates gain using a sine wave LFO.
 
   ==============================================================================
 */
@@ -12,7 +14,15 @@
 
 //==============================================================================
 /**
-*/
+ * GainLFOAudioProcessor
+ *
+ * Implements a tremolo effect by modulating the audio gain with a sine wave LFO.
+ *
+ * Parameters:
+ * - Rate (Hz): LFO frequency (0.1 - 20.0 Hz)
+ * - Depth: Modulation depth (0.0 - 1.0)
+ * - Mix: Dry/Wet mix (0.0 - 1.0)
+ */
 class GainLFOAudioProcessor  : public juce::AudioProcessor
 {
 public:
@@ -53,7 +63,35 @@ public:
     void getStateInformation (juce::MemoryBlock& destData) override;
     void setStateInformation (const void* data, int sizeInBytes) override;
 
+    //==============================================================================
+    // Public access to parameters for the editor
+    juce::AudioProcessorValueTreeState& getAPVTS() { return apvts; }
+
 private:
+    //==============================================================================
+    // Parameter IDs
+    static constexpr const char* RATE_ID = "rate";
+    static constexpr const char* DEPTH_ID = "depth";
+    static constexpr const char* MIX_ID = "mix";
+
+    // Creates the parameter layout for APVTS
+    juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
+
+    // AudioProcessorValueTreeState for parameter management
+    juce::AudioProcessorValueTreeState apvts;
+
+    // LFO state
+    double currentSampleRate = 44100.0;
+    double lfoPhase = 0.0;           // Current LFO phase [0, 2π)
+
+    // SmoothedValue for depth to avoid zipper noise
+    juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear> smoothedDepth;
+
+    // Atomic pointers to parameters for real-time safe access
+    std::atomic<float>* rateParam = nullptr;
+    std::atomic<float>* depthParam = nullptr;
+    std::atomic<float>* mixParam = nullptr;
+
     //==============================================================================
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (GainLFOAudioProcessor)
 };

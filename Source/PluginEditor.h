@@ -1,7 +1,9 @@
 /*
   ==============================================================================
 
-    This file contains the basic framework code for a JUCE plugin editor.
+    Gain LFO (Tremolo) Plugin - Editor Header
+
+    Basic GUI with sliders for Rate, Depth, and Mix parameters.
 
   ==============================================================================
 */
@@ -13,7 +15,10 @@
 
 //==============================================================================
 /**
-*/
+ * GainLFOAudioProcessorEditor
+ *
+ * Simple editor with three sliders for controlling the tremolo effect.
+ */
 class GainLFOAudioProcessorEditor  : public juce::AudioProcessorEditor
 {
 public:
@@ -25,9 +30,23 @@ public:
     void resized() override;
 
 private:
-    // This reference is provided as a quick way for your editor to
-    // access the processor object that created it.
+    // Reference to the processor
     GainLFOAudioProcessor& audioProcessor;
+
+    // Sliders for parameters
+    juce::Slider rateSlider;
+    juce::Slider depthSlider;
+    juce::Slider mixSlider;
+
+    // Labels for sliders
+    juce::Label rateLabel;
+    juce::Label depthLabel;
+    juce::Label mixLabel;
+
+    // Slider attachments (connect sliders to APVTS parameters)
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> rateAttachment;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> depthAttachment;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> mixAttachment;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (GainLFOAudioProcessorEditor)
 };
